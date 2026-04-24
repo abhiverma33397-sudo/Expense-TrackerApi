@@ -14,7 +14,7 @@ public class TokenGenerate : ITokenGenerate
         _configuration = configuration;
     }
 
-    public string GenerateToken(string role)
+    public string GenerateToken(int userId, string role)
     {
         var key = _configuration["JWTSettings:SecretKey"];
         var issuer = _configuration["JWTSettings:Issuer"];
@@ -24,7 +24,8 @@ public class TokenGenerate : ITokenGenerate
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.Role, role), 
+            new Claim("UserId", userId.ToString()),   
+            new Claim(ClaimTypes.Role, role),
             new Claim("UserRole", role)
         };
 
@@ -32,7 +33,7 @@ public class TokenGenerate : ITokenGenerate
             issuer: issuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.Now.AddMinutes(30),
+            expires: DateTime.UtcNow.AddMinutes(30),
             signingCredentials: new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha256)
         );
 

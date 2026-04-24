@@ -29,7 +29,7 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
                 existingRegister.FirstName = dto.FirstName;
                 existingRegister.LastName = dto.LastName;
                 existingRegister.EmailId = dto.EmailId;
-                existingRegister.Password = dto.Password;
+               
 
                 
                 _context.SaveChanges();

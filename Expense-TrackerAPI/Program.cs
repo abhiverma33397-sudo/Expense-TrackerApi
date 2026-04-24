@@ -35,10 +35,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 
 
 builder.Services.AddSwaggerGen(options =>
-{ options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme 
-{ Name = "Authorization", Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT",
-    In = ParameterLocation.Header, Description = "Enter token like: Bearer {your JWT token}" });
-    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", document, externalResource: null)] = [] }); });
+{
+    options.AddSecurityDefinition("Bearer",
+        new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "Enter token like: Bearer {your JWT token}"
+        });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    { [new OpenApiSecuritySchemeReference("Bearer", document, externalResource: null)] = [] });
+});
 
 builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlServer(
@@ -55,16 +65,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+app.MapControllers();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseSwagger();
 app.UseSwaggerUI();
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
 
 app.Run();

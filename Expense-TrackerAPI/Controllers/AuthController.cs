@@ -4,6 +4,7 @@ using Expense_TrackerAPI.Data.Sevices.MailServices;
 using Expense_TrackerAPI.Model;
 using Expense_TrackerAPI.Model.Dtos.AuthDtos;
 using Expense_TrackerAPI.Model.Dtos.AuthDtos.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,12 +50,22 @@ namespace Expense_TrackerAPI.Controllers
         }
 
 
-
+        [Authorize]
         [HttpPost("change-password")]
-        public async Task< IActionResult> PostChangePassword(CreateChangePasswordDto dto)
+        public async Task<IActionResult> PostChangePassword(CreateChangePasswordDto dto)
         {
-            var result = await _authRepo.PostChangePassword(dto);
-           
+            var claimUserId = User.FindFirst("UserId");
+
+            if (claimUserId == null)
+                return Unauthorized("Invalid token");
+
+            var userId = Convert.ToInt32(claimUserId.Value);
+
+            var result = await _authRepo.PostChangePassword(userId, dto);
+
+            if (result != "Password changed successfully")
+                return BadRequest(result);
+
             return Ok(result);
         }
     }

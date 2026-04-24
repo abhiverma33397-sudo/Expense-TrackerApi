@@ -34,7 +34,7 @@ public class AuthRepo : IAuthRepo
         return "Invalid credentials";
 
 
-        return _tokenService.GenerateToken(user.Role);
+        return _tokenService.GenerateToken(user.Id, user.Role);
     }
 
     public async Task<string> PostForgetPassword(string emailId)
@@ -98,6 +98,27 @@ public class AuthRepo : IAuthRepo
         _context.OtpVerify.Remove(otp);
         await _context.SaveChangesAsync();
 
-        return _tokenService.GenerateToken(user.Role);
+        return _tokenService.GenerateToken(user.Id, user.Role);
+    }
+
+    public async Task<string> PostChangePassword(int userId, CreateChangePasswordDto dto)
+    {
+        
+        if (dto.NewPassword != dto.ConfirmPassword)
+            return "New password and confirm password do not match";
+
+        var user = await _context.Users
+            .FirstOrDefaultAsync(x => x.Id == userId && x.Password == dto.OldPassword);
+
+        if (user == null)
+            return "Old password is incorrect";
+
+    
+        user.Password = dto.NewPassword;
+
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+
+        return "Password changed successfully";
     }
 }

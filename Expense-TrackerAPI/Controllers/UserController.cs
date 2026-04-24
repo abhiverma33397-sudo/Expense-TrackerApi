@@ -9,31 +9,31 @@ namespace Expense_TrackerAPI.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-                private readonly IUserRepo _authrepo;
+                private readonly IUserRepo _userRepo;
 
-        public UserController(IUserRepo registerRepo)
+        public UserController(IUserRepo userRepo)
         {
-            _authrepo = registerRepo;
+            _userRepo = userRepo;
         }
 
         [HttpPost]
         public IActionResult Post(CreateUpdateUserDto dto)
         {
-            _authrepo.Post(dto);
+            _userRepo.Post(dto);
             return Ok("User Register Successful");
         }
 
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
-            var register = _authrepo.GetById(id);
+            var register = _userRepo.GetById(id);
             return Ok(register);
         }
 
         [HttpPut("{id}")]
         public IActionResult Put(int id, CreateUpdateUserDto dto)
         {
-            var register = _authrepo.PutById(id, dto);
+            var register = _userRepo.PutById(id, dto);
             if (register == null)
             {
                 return NotFound($"User with ID {id} not found.");
@@ -44,7 +44,7 @@ namespace Expense_TrackerAPI.Controllers
         [HttpGet]
         public IActionResult Get()
         {
-           var data= _authrepo.GetAll();
+           var data= _userRepo.GetAll();
             return Ok(data);
         }
 
@@ -52,7 +52,7 @@ namespace Expense_TrackerAPI.Controllers
         public IActionResult DeleteById(int Id)
 
         {
-            _authrepo.DeleteById(Id);
+            _userRepo.DeleteById(Id);
             return Ok("User Deleted Successfully ");
         }
     }

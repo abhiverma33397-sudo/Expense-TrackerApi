@@ -2,6 +2,6 @@
 {
     public interface ITokenGenerate
     {
-        string GenerateToken(string role);
+        string GenerateToken(int userId, string role);
     }
 }
