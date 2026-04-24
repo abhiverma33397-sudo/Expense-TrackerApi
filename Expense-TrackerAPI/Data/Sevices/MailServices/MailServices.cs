@@ -2,6 +2,7 @@
 using MailKit.Net.Smtp;
 using MimeKit;
 
+
 namespace Expense_TrackerAPI.Data.Sevices.MailServices
 {
     public class MailServices : IMailServices
@@ -31,7 +32,7 @@ namespace Expense_TrackerAPI.Data.Sevices.MailServices
             message.Body = new TextPart("html")
             {
                 Text = email.Body
-            };
+            }
 
             using var client = new SmtpClient();
 
