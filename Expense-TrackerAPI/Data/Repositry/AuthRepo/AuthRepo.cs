@@ -1,4 +1,6 @@
 ﻿
+
+   
 using Expense_TrackerAPI.Data.Sevices.MailServices;
 using Expense_TrackerAPI.Data.Sevices.TokenSevices;
 using Expense_TrackerAPI.Model.Domain.Users;
@@ -28,18 +30,26 @@ public class AuthRepo : IAuthRepo
     public async Task<string> PostLogin(CreateLoginDto dto)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailId == dto.EmailId && u.Password == dto.Password);
-        if (user != null)
-        {
-            return _tokenService.GenerateToken(user.Role);
-        }
-        return null;
+        if (user == null)
+        return "Invalid credentials";
+
+
+        return _tokenService.GenerateToken(user.Role);
     }
 
     public async Task<string> PostForgetPassword(string emailId)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(x => x.EmailId == emailId);
-        if (user == null) return "User not found";
+        var user = await _context.Users
+            .FirstOrDefaultAsync(x => x.EmailId == emailId);
 
+        if (user == null)
+            return "User not found";
+
+       
+        var oldOtps = _context.OtpVerify.Where(x => x.UserId == user.Id);
+        _context.OtpVerify.RemoveRange(oldOtps);
+
+     
         Random rnd = new Random();
         int otpCode = rnd.Next(100000, 999999);
 
@@ -47,17 +57,19 @@ public class AuthRepo : IAuthRepo
         {
             UserId = user.Id,
             OtpCode = otpCode,
+            CreatedAt = DateTime.UtcNow,
+            ExpiryTime = DateTime.UtcNow.AddMinutes(5)
         };
 
         await _context.OtpVerify.AddAsync(otpEntry);
         await _context.SaveChangesAsync();
 
-
+       
         var message = new MailMessage
         {
-            To = user.EmailId, 
+            To = user.EmailId,
             Subject = "Password Reset OTP",
-            Body = $"Your OTP for password reset is: {otpCode}. It is valid for 5 minutes."
+            Body = $"Your OTP is: {otpCode}. It is valid for 5 minutes."
         };
 
         await _mailService.SendMail(message);
@@ -67,15 +79,25 @@ public class AuthRepo : IAuthRepo
 
     public async Task<string> PostOtp(CreateOtpVerifyDto dto)
     {
-        var otp = await _context.OtpVerify.FirstOrDefaultAsync(o => o.OtpCode == dto.OtpCode);
+        var otp = await _context.OtpVerify
+       .Where(x => x.OtpCode == dto.OtpCode)
+       .OrderByDescending(x => x.CreatedAt)
+       .FirstOrDefaultAsync();
+
         if (otp == null)
-        {
-            return null;
-        }
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == otp.UserId);
+            return "Invalid OTP";
+
+        if (otp.ExpiryTime < DateTime.UtcNow)
+            return "OTP expired";
+
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.Id == otp.UserId);
+
+       
+      
+        _context.OtpVerify.Remove(otp);
+        await _context.SaveChangesAsync();
+
         return _tokenService.GenerateToken(user.Role);
     }
-
-    
-
 }

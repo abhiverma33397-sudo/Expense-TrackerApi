@@ -42,21 +42,20 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpPost("otp-verify")]
-        public IActionResult PostOtp(CreateOtpVerifyDto dto)
+        public async Task<IActionResult> PostOtp(CreateOtpVerifyDto dto)
         {
-            var result = _authRepo.PostOtp(dto);
-            if (result==null) return BadRequest("Invalid OTP");
-            return Ok("OTP Verification Success!");
+            var result =await _authRepo.PostOtp(dto);
+            return Ok(result);
         }
 
-        
 
-        //[HttpPost("change-password")]
-        //public IActionResult PostChangePassword(CreateChangePasswordDto dto)
-        //{
-        //    var result = _authRepo.PostChangePassword(dto);
-        //    if (!result) return BadRequest("Check your email or passwords do not match");
-        //    return Ok("Password Change Success!");
-        //}
+
+        [HttpPost("change-password")]
+        public async Task< IActionResult> PostChangePassword(CreateChangePasswordDto dto)
+        {
+            var result = await _authRepo.PostChangePassword(dto);
+           
+            return Ok(result);
+        }
     }
 }

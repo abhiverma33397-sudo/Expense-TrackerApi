@@ -8,7 +8,7 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRepo
         Task<string> PostLogin(CreateLoginDto dto);
         Task<string> PostForgetPassword(string emailId);
         Task<string> PostOtp(CreateOtpVerifyDto dto);
-     
-        //Task<string> PostChangePassword(CreateChangePasswordDto dto);
+
+        Task<string> PostChangePassword(CreateChangePasswordDto dto);
     }
 }

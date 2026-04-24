@@ -4,5 +4,6 @@
     {
        
         public int OtpCode { get; set; }
+       
     }
 }
