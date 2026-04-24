@@ -1,4 +1,5 @@
 using Expense_TrackerAPI.Data;
+
 using Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo;
 using Expense_TrackerAPI.Data.Repositry.AuthRepo;
 using Expense_TrackerAPI.Data.Sevices.MailServices;
@@ -11,7 +12,6 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -51,7 +51,6 @@ builder.Services.AddScoped<IMailServices, MailServices>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

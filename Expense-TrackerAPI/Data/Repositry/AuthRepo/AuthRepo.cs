@@ -1,6 +1,7 @@
-﻿using Expense_TrackerAPI.Data.Sevices.MailServices;
+﻿
+using Expense_TrackerAPI.Data.Sevices.MailServices;
 using Expense_TrackerAPI.Data.Sevices.TokenSevices;
-using Expense_TrackerAPI.Model;
+using Expense_TrackerAPI.Model.Domain.Users;
 using Expense_TrackerAPI.Model.Dtos.AuthDtos;
 using Expense_TrackerAPI.Model.Dtos.AuthDtos.Auth;
 
@@ -22,9 +23,9 @@ public class AuthRepo : IAuthRepo
         _mailService = mailService;
     }
 
- 
 
-  public  async Task<string> PostLogin(CreateLoginDto dto)
+
+    public async Task<string> PostLogin(CreateLoginDto dto)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailId == dto.EmailId && u.Password == dto.Password);
         if (user != null)
@@ -37,33 +38,44 @@ public class AuthRepo : IAuthRepo
     public async Task<string> PostForgetPassword(string emailId)
     {
         var user = await _context.Users.FirstOrDefaultAsync(x => x.EmailId == emailId);
-        if (user == null)
-        {
-            return null     ;
-        }
+        if (user == null) return "User not found";
 
-        var message = new MailMessage(user.EmailId)
+        Random rnd = new Random();
+        int otpCode = rnd.Next(100000, 999999);
+
+        var otpEntry = new OtpVerify
         {
-            Subject = "Password reset",
-            Body = "Instructions to reset your password have been sent."
+            UserId = user.Id,
+            OtpCode = otpCode,
+        };
+
+        await _context.OtpVerify.AddAsync(otpEntry);
+        await _context.SaveChangesAsync();
+
+
+        var message = new MailMessage
+        {
+            To = user.EmailId, 
+            Subject = "Password Reset OTP",
+            Body = $"Your OTP for password reset is: {otpCode}. It is valid for 5 minutes."
         };
 
         await _mailService.SendMail(message);
+
         return "OTP sent to your email!";
     }
 
     public async Task<string> PostOtp(CreateOtpVerifyDto dto)
     {
         var otp = await _context.OtpVerify.FirstOrDefaultAsync(o => o.OtpCode == dto.OtpCode);
-        if(otp == null)
-        {             return null;
+        if (otp == null)
+        {
+            return null;
         }
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == otp.UserId);
-         return  _tokenService.GenerateToken(user.Role);
+        return _tokenService.GenerateToken(user.Role);
     }
 
-   //public async Task<string> PostChangePassword(CreateChangePasswordDto dto)
-   // {
-        
-   // }
+    
+
 }

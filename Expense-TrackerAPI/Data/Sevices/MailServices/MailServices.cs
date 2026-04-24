@@ -1,7 +1,5 @@
-﻿using Expense_TrackerAPI.Model;
-using MailKit.Net.Smtp;
+﻿using MailKit.Net.Smtp;
 using MimeKit;
-
 
 namespace Expense_TrackerAPI.Data.Sevices.MailServices
 {
@@ -13,7 +11,6 @@ namespace Expense_TrackerAPI.Data.Sevices.MailServices
         {
             _configuration = configuration;
         }
-
 
         public async Task SendMail(MailMessage email)
         {
@@ -32,12 +29,12 @@ namespace Expense_TrackerAPI.Data.Sevices.MailServices
             message.Body = new TextPart("html")
             {
                 Text = email.Body
-            }
+            };
 
             using var client = new SmtpClient();
 
             await client.ConnectAsync(host, port,
-            MailKit.Security.SecureSocketOptions.StartTls);
+                MailKit.Security.SecureSocketOptions.StartTls);
 
             await client.AuthenticateAsync(from, password);
             await client.SendAsync(message);
@@ -48,4 +45,5 @@ namespace Expense_TrackerAPI.Data.Sevices.MailServices
 
     }
 }
+
 
