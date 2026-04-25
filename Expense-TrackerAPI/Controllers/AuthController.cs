@@ -37,15 +37,15 @@ namespace Expense_TrackerAPI.Controllers
         public async Task<IActionResult> PostForgetPassword(CreateForgetPasswordDto dto)
         {
 
-           var result = await _authRepo.PostForgetPassword(dto.EmailId);
-            if (result==null) return BadRequest("Email not found");
+            var result = await _authRepo.PostForgetPassword(dto.EmailId);
+            if (result == null) return BadRequest("Email not found");
             return Ok("OTP sent to your email!");
         }
 
         [HttpPost("otp-verify")]
         public async Task<IActionResult> PostOtp(CreateOtpVerifyDto dto)
         {
-            var result =await _authRepo.PostOtp(dto);
+            var result = await _authRepo.PostOtp(dto);
             return Ok(result);
         }
 
@@ -67,6 +67,25 @@ namespace Expense_TrackerAPI.Controllers
                 return BadRequest(result);
 
             return Ok(result);
+        }
+
+        [HttpPost("upload-file")]
+        public async Task<IActionResult> UploadFile(FileUploadModel model)
+        {
+            if (model == null || model.File == null || model.File.Length == 0)
+            {
+                return BadRequest("No file uploaded.");
+            }
+
+            var fileName = await _authRepo.UploadFile(model.File);
+
+            var url = $"{Request.Scheme}://{Request.Host}/Doc/{fileName}";
+
+            return Ok(new
+            {
+                message = "File uploaded successfully",
+                fileUrl = url
+            });
         }
     }
 }

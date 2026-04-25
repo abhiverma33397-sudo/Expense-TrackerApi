@@ -10,5 +10,6 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRepo
         Task<string> PostOtp(CreateOtpVerifyDto dto);
 
         Task<string> PostChangePassword(int userId, CreateChangePasswordDto dto);
+         Task<string> UploadFile(IFormFile file);
     }
 }

@@ -69,7 +69,7 @@ app.MapControllers();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.UseStaticFiles();
 app.UseSwagger();
 app.UseSwaggerUI();
 

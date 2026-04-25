@@ -26,7 +26,7 @@ namespace Expense_TrackerAPI.Controllers
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
-            var register = _userRepo.GetById(id);
+            var register = _userRepo.GetUserById(id);
             return Ok(register);
         }
 
@@ -44,7 +44,7 @@ namespace Expense_TrackerAPI.Controllers
         [HttpGet]
         public IActionResult Get()
         {
-           var data= _userRepo.GetAll();
+           var data= _userRepo.GetUsers();
             return Ok(data);
         }
 

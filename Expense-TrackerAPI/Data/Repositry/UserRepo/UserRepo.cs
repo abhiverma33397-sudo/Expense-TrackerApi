@@ -1,5 +1,6 @@
 ﻿using Expense_TrackerAPI.Model.Domain.Users;
 using Expense_TrackerAPI.Model.Dtos.RegisterDtos;
+using Expense_TrackerAPI.Model.Dtos.UserDtos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
@@ -13,9 +14,16 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
             _context = context;
         }
 
-        public List<User> GetById(int id)
+        public List<GetUserDto> GetUsers()
         {
-           return _context.Users.Where(r => r.Id == id).ToList();
+           return _context.Users.Select(u=> new GetUserDto
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                EmailId = u.EmailId,
+                Role = u.Role
+            }).ToList();
         }
 
         public User PutById(int id, CreateUpdateUserDto dto)
@@ -54,10 +62,19 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
         }
 
 
-        public List<User> GetAll()
+        public List<GetUserDto> GetUserById(int id)
         {
-            return _context.Users.ToList();
+            return _context.Users.Select(u => new GetUserDto
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                EmailId = u.EmailId,
+                Role = u.Role
+            }).Where(u => u.Id == id).ToList();
         }
+
+       
 
         public void DeleteById(int id)
         {

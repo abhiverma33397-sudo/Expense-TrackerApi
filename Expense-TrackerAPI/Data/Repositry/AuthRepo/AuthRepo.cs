@@ -121,4 +121,52 @@ public class AuthRepo : IAuthRepo
 
         return "Password changed successfully";
     }
+
+    public async Task<string> UploadFile(IFormFile file)
+    {
+        
+        if (file == null || file.Length == 0)
+        {
+            throw new Exception("File is empty");
+        }
+
+       
+        var maxSize = 5 * 1024 * 1024; 
+        if (file.Length > maxSize)
+        {
+            throw new Exception("File size exceeds limit (5MB)");
+        }
+
+       
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".pdf" };
+        var extension = Path.GetExtension(file.FileName).ToLower();
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            throw new Exception("Invalid file type");
+        }
+
+       
+        var fileName = Guid.NewGuid().ToString() + extension;
+
+        var rootPath = Directory.GetCurrentDirectory();
+        var folderPath = Path.Combine(rootPath, "wwwroot/Doc");
+
+        if (!Directory.Exists(folderPath))
+        {
+            Directory.CreateDirectory(folderPath);
+        }
+
+       
+        var filePath = Path.Combine(folderPath, fileName);
+
+       
+        using (var stream = new FileStream(filePath, FileMode.Create))
+        {
+            await file.CopyToAsync(stream);
+        }
+
+      
+        return fileName;
+    }
 }
