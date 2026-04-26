@@ -45,13 +45,23 @@ public class AuthRepo : IAuthRepo
         if (user == null)
             return "User not found";
 
-       
-        var oldOtps = _context.OtpVerify.Where(x => x.UserId == user.Id);
-        _context.OtpVerify.RemoveRange(oldOtps);
+        
+        var activeOtpCount = await _context.OtpVerify
+            .CountAsync(x => x.UserId == user.Id &&
+                             x.ExpiryTime >= DateTime.UtcNow);
 
-     
+        if (activeOtpCount >= 5)
+            return "OTP limit reached. Please try again later.";
+
+        
+        var expiredOtps = _context.OtpVerify
+            .Where(x => x.UserId == user.Id &&
+                        x.ExpiryTime < DateTime.UtcNow);
+
+        _context.OtpVerify.RemoveRange(expiredOtps);
+
         Random rnd = new Random();
-        int otpCode = rnd.Next(100000, 999999);
+        int otpCode = rnd.Next(1000, 9999);
 
         var otpEntry = new OtpVerify
         {
@@ -76,31 +86,31 @@ public class AuthRepo : IAuthRepo
 
         return "OTP sent to your email!";
     }
-
     public async Task<string> PostOtp(CreateOtpVerifyDto dto)
     {
         var otp = await _context.OtpVerify
-       .Where(x => x.OtpCode == dto.OtpCode)
-       .OrderByDescending(x => x.CreatedAt)
-       .FirstOrDefaultAsync();
+            .Where(x => x.OtpCode == dto.OtpCode)
+            .OrderByDescending(x => x.CreatedAt)
+            .FirstOrDefaultAsync();
 
         if (otp == null)
             return "Invalid OTP";
 
-        if (otp.ExpiryTime < DateTime.UtcNow)
+        if (otp.ExpiryTime <= DateTime.UtcNow)
             return "OTP expired";
 
         var user = await _context.Users
             .FirstOrDefaultAsync(u => u.Id == otp.UserId);
 
+        if (user == null)
+            return "User not found";
+
        
-      
         _context.OtpVerify.Remove(otp);
         await _context.SaveChangesAsync();
 
         return _tokenService.GenerateToken(user.Id, user.Role);
     }
-
     public async Task<string> PostChangePassword(int userId, CreateChangePasswordDto dto)
     {
         
