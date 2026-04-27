@@ -1,5 +1,6 @@
 ﻿using Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo;
 using Expense_TrackerAPI.Model.Dtos.RegisterDtos;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +18,7 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpPost]
+       
         public IActionResult Post(CreateUpdateUserDto dto)
         {
             _userRepo.Post(dto);
@@ -24,6 +26,7 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpGet("{id}")]
+        //[Authorize(Roles = "Admin,User")]
         public IActionResult Get(int id)
         {
             var register = _userRepo.GetUserById(id);
@@ -31,6 +34,7 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Put(int id, CreateUpdateUserDto dto)
         {
             var register = _userRepo.PutById(id, dto);
@@ -42,6 +46,7 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpGet]
+        //[Authorize(Roles = "Admin,User")]
         public IActionResult Get()
         {
            var data= _userRepo.GetUsers();
@@ -49,6 +54,7 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteById(int Id)
 
         {

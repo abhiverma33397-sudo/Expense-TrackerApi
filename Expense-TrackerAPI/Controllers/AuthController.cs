@@ -7,7 +7,6 @@ using Expense_TrackerAPI.Model.Dtos.AuthDtos.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
 namespace Expense_TrackerAPI.Controllers
 {
     [Route("api/[controller]")]
@@ -26,27 +25,50 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpPost("login")]
-        public IActionResult Login(CreateLoginDto dto)
+        [AllowAnonymous]
+        public async Task<IActionResult> Login(CreateLoginDto dto)
         {
-            var token = _authRepo.PostLogin(dto);
-            if (token == null) return Unauthorized("Invalid credentials");
-            return Ok(new { Token = token });
+            var result = await _authRepo.PostLogin(dto);
+
+            if (string.IsNullOrWhiteSpace(result))
+                return Unauthorized("Invalid credentials.");
+
+            return Ok(new
+            {
+                Message = result
+            });
         }
 
         [HttpPost("forget-password")]
         public async Task<IActionResult> PostForgetPassword(CreateForgetPasswordDto dto)
         {
-
             var result = await _authRepo.PostForgetPassword(dto.EmailId);
-            if (result == null) return BadRequest("Email not found");
-            return Ok("OTP sent to your email!");
-        }
 
+            if (result == "User not found")
+                return NotFound(result);
+
+            if (result.Contains("only 3 OTPs"))
+                return BadRequest(result);
+
+            return Ok(result);
+        }
         [HttpPost("otp-verify")]
+      
         public async Task<IActionResult> PostOtp(CreateOtpVerifyDto dto)
         {
-            var result = await _authRepo.PostOtp(dto);
-            return Ok(result);
+            var token = await _authRepo.PostOtp(dto);
+
+            if (string.IsNullOrWhiteSpace(token))
+                return BadRequest(new
+                {
+                    Message = "Invalid OTP or OTP expired."
+                });
+
+            return Ok(new
+            {
+                Message = "OTP verified successfully.",
+                Token = token
+            });
         }
 
 
@@ -70,11 +92,16 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpPost("upload-file")]
-        public async Task<IActionResult> UploadFile(FileUploadModel model)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadFile([FromForm] FileUploadModel model)
         {
             if (model == null || model.File == null || model.File.Length == 0)
             {
-                return BadRequest("No file uploaded.");
+                return BadRequest(new
+                {
+                    StatusCode = 400,
+                    Message = "No file uploaded."
+                });
             }
 
             var fileName = await _authRepo.UploadFile(model.File);
@@ -83,8 +110,11 @@ namespace Expense_TrackerAPI.Controllers
 
             return Ok(new
             {
-                message = "File uploaded successfully",
-                fileUrl = url
+                StatusCode = 200,
+                Message = "File uploaded successfully.",
+                FileUrl = url,
+                Description = model.Description,
+                UserId = model.UserId
             });
         }
     }

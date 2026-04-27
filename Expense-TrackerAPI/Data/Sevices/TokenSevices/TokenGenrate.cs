@@ -24,9 +24,9 @@ public class TokenGenerate : ITokenGenerate
 
         var claims = new[]
         {
-            new Claim("UserId", userId.ToString()),   
-            new Claim(ClaimTypes.Role, role),
-            new Claim("UserRole", role)
+        new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+        new Claim("UserId", userId.ToString()),
+        new Claim(ClaimTypes.Role, role)
         };
 
         var token = new JwtSecurityToken(
