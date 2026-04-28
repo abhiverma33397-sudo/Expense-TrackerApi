@@ -1,7 +1,6 @@
-﻿namespace Expense_TrackerAPI.Data.Sevices.TokenSevices
+﻿using Expense_TrackerAPI.Model.Domain.Users;
+
+public interface ITokenGenerate
 {
-    public interface ITokenGenerate
-    {
-        string GenerateToken(int userId, string role);
-    }
+    string GenerateToken(int userId, string role);
 }

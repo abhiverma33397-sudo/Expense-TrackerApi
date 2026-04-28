@@ -21,6 +21,8 @@ namespace Expense_TrackerAPI.Model.Dtos.RegisterDtos
         public string Password { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Role is required")]
-        public string Role { get; set; } = string.Empty; 
+        public string Role { get; set; } = string.Empty;
+
+        public bool IsVerified { get; set; } = false;
     }
 }

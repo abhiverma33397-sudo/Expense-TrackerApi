@@ -1,7 +1,10 @@
-﻿namespace Expense_TrackerAPI.Data.Sevices.MailServices
+﻿
+using Expense_TrackerAPI.Data.Sevices.MailServices;
+
+namespace Expense_TrackerAPI.Data.Services.MailServices
 {
     public interface IMailServices
     {
-        Task SendMail(MailMessage message);
+        Task SendEmail(MailMessage mailMessage);
     }
 }

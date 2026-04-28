@@ -1,5 +1,6 @@
 ﻿using Expense_TrackerAPI.Data;
 using Expense_TrackerAPI.Data.Repositry.AuthRepo;
+using Expense_TrackerAPI.Data.Services.MailServices;
 using Expense_TrackerAPI.Data.Sevices.MailServices;
 using Expense_TrackerAPI.Model;
 using Expense_TrackerAPI.Model.Dtos.AuthDtos;
@@ -7,6 +8,7 @@ using Expense_TrackerAPI.Model.Dtos.AuthDtos.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 namespace Expense_TrackerAPI.Controllers
 {
     [Route("api/[controller]")]
@@ -15,27 +17,35 @@ namespace Expense_TrackerAPI.Controllers
     {
         private readonly IAuthRepo _authRepo;
         private readonly DataContext _context;
-        private readonly IMailServices _mailServices;
+        private readonly IMailServices _mailService;
 
-        public AuthController(IAuthRepo authRepo, DataContext context, IMailServices mailServices)
+        public AuthController(IAuthRepo authRepo, DataContext context, IMailServices mailService)
         {
             _authRepo = authRepo;
-            _mailServices = mailServices;
+            _mailService = mailService  ;
             _context = context;
         }
 
+      
         [HttpPost("login")]
-        [AllowAnonymous]
-        public async Task<IActionResult> Login(CreateLoginDto dto)
+        public IActionResult Login(CreateLoginDto dto)
         {
-            var result = await _authRepo.PostLogin(dto);
+            var result = _authRepo.PostLogin(dto);
 
-            if (string.IsNullOrWhiteSpace(result))
-                return Unauthorized("Invalid credentials.");
+            if (result.StartsWith("Invalid") || result.StartsWith("Please"))
+            {
+                return BadRequest(new
+                {
+                    StatusCode = 400,
+                    Message = result
+                });
+            }
 
             return Ok(new
             {
-                Message = result
+                StatusCode = 200,
+                Message = "Login successful.",
+                Token = result
             });
         }
 
@@ -52,47 +62,43 @@ namespace Expense_TrackerAPI.Controllers
 
             return Ok(result);
         }
+
         [HttpPost("otp-verify")]
-      
         public async Task<IActionResult> PostOtp(CreateOtpVerifyDto dto)
         {
-            var token = await _authRepo.PostOtp(dto);
+            string result = await _authRepo.PostOtp(dto);
 
-            if (string.IsNullOrWhiteSpace(token))
-                return BadRequest(new
-                {
-                    Message = "Invalid OTP or OTP expired."
-                });
-
-            return Ok(new
+            if (result == "User not found.")
             {
-                Message = "OTP verified successfully.",
-                Token = token
-            });
-        }
+                return NotFound(result);
+            }
 
-
-        [Authorize]
-        [HttpPost("change-password")]
-        public async Task<IActionResult> PostChangePassword(CreateChangePasswordDto dto)
-        {
-            var claimUserId = User.FindFirst("UserId");
-
-            if (claimUserId == null)
-                return Unauthorized("Invalid token");
-
-            var userId = Convert.ToInt32(claimUserId.Value);
-
-            var result = await _authRepo.PostChangePassword(userId, dto);
-
-            if (result != "Password changed successfully")
+            if (result == "Invalid OTP." || result == "OTP has expired.")
+            {
                 return BadRequest(result);
+            }
 
             return Ok(result);
         }
 
+        [Authorize]
+        [HttpPost("ChangePassword")]
+        public IActionResult PostChangePassword(CreateChangePasswordDto dto)
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrEmpty(email))
+                return Unauthorized();
+
+            var result = _authRepo.PostChangePassword(email, dto);
+
+            if (result==null)
+                return BadRequest("Password change failed.");
+
+            return Ok("Password changed successfully.");
+        }
+
         [HttpPost("upload-file")]
-        [Consumes("multipart/form-data")]
         public async Task<IActionResult> UploadFile([FromForm] FileUploadModel model)
         {
             if (model == null || model.File == null || model.File.Length == 0)
@@ -104,18 +110,20 @@ namespace Expense_TrackerAPI.Controllers
                 });
             }
 
-            var fileName = await _authRepo.UploadFile(model.File);
+            var fileName = await _authRepo.UploadFile(model);
 
-            var url = $"{Request.Scheme}://{Request.Host}/Doc/{fileName}";
+            var fileUrl = $"{Request.Scheme}://{Request.Host}/Doc/{fileName}";
 
             return Ok(new
             {
                 StatusCode = 200,
                 Message = "File uploaded successfully.",
-                FileUrl = url,
+                FileUrl = fileUrl,
                 Description = model.Description,
                 UserId = model.UserId
             });
         }
     }
-}
+    
+    }
+

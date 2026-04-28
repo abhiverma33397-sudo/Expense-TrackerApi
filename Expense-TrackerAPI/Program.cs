@@ -2,6 +2,7 @@ using Expense_TrackerAPI.Data;
 
 using Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo;
 using Expense_TrackerAPI.Data.Repositry.AuthRepo;
+using Expense_TrackerAPI.Data.Services.MailServices;
 using Expense_TrackerAPI.Data.Sevices.MailServices;
 using Expense_TrackerAPI.Data.Sevices.TokenSevices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

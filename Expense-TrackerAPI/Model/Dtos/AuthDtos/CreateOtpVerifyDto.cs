@@ -7,6 +7,6 @@ public class CreateOtpVerifyDto
     public string EmailId { get; set; } 
 
     [Required(ErrorMessage = "OTP is required")]
-    [Range(1000, 9999, ErrorMessage = "OTP must be a 4-digit number")]
+    [Range(100000, 999999, ErrorMessage = "OTP must be a 6-digit number")]
     public int OtpCode { get; set; }
 }

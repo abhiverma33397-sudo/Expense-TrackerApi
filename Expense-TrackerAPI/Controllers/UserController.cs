@@ -1,7 +1,6 @@
 ﻿using Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo;
 using Expense_TrackerAPI.Model.Dtos.RegisterDtos;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Expense_TrackerAPI.Controllers
@@ -10,7 +9,7 @@ namespace Expense_TrackerAPI.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-                private readonly IUserRepo _userRepo;
+        private readonly IUserRepo _userRepo;
 
         public UserController(IUserRepo userRepo)
         {
@@ -18,48 +17,64 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpPost]
-       
-        public IActionResult Post(CreateUpdateUserDto dto)
+        public async Task<IActionResult> Post(CreateUpdateUserDto dto)
         {
-            _userRepo.Post(dto);
-            return Ok("User Register Successful");
-        }
+            var result = await _userRepo.Post(dto);
 
-        [HttpGet("{id}")]
-        //[Authorize(Roles = "Admin,User")]
-        public IActionResult Get(int id)
-        {
-            var register = _userRepo.GetUserById(id);
-            return Ok(register);
+            return Ok(new
+            {
+                StatusCode = 200,
+                Message = result
+            });
         }
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
-        public IActionResult Put(int id, CreateUpdateUserDto dto)
+        public async Task<IActionResult> Put(int id, CreateUpdateUserDto dto)
         {
-            var register = _userRepo.PutById(id, dto);
-            if (register == null)
+            var user = await _userRepo.PutById(id, dto);
+
+            if (user == null)
             {
-                return NotFound($"User with ID {id} not found.");
+                return NotFound(new
+                {
+                    StatusCode = 404,
+                    Message = $"User with ID {id} not found."
+                });
             }
-            return Ok(register);
+
+            return Ok(new
+            {
+                StatusCode = 200,
+                Message = "User updated successfully.",
+                Data = user
+            });
         }
 
         [HttpGet]
-        //[Authorize(Roles = "Admin,User")]
-        public IActionResult Get()
+        public async Task<IActionResult> GetUsers()
         {
-           var data= _userRepo.GetUsers();
-            return Ok(data);
+            var users = await _userRepo.GetUsers();
+
+            return Ok(new
+            {
+                StatusCode = 200,
+                Message = "Users fetched successfully.",
+                Data = users
+            });
         }
 
-        [HttpDelete]
+        [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public IActionResult DeleteById(int Id)
-
+        public async Task<IActionResult> DeleteById(int id)
         {
-            _userRepo.DeleteById(Id);
-            return Ok("User Deleted Successfully ");
+            await _userRepo.DeleteById(id);
+
+            return Ok(new
+            {
+                StatusCode = 200,
+                Message = "User deleted successfully."
+            });
         }
     }
 }

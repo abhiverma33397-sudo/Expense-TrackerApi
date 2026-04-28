@@ -1,7 +1,10 @@
-﻿using MailKit.Net.Smtp;
+﻿
+using Expense_TrackerAPI.Data.Sevices.MailServices;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using MimeKit;
 
-namespace Expense_TrackerAPI.Data.Sevices.MailServices
+namespace Expense_TrackerAPI.Data.Services.MailServices
 {
     public class MailServices : IMailServices
     {
@@ -12,38 +15,37 @@ namespace Expense_TrackerAPI.Data.Sevices.MailServices
             _configuration = configuration;
         }
 
-        public async Task SendMail(MailMessage email)
+        public async Task SendEmail(MailMessage mailMessage)
         {
-            var from = _configuration["EmailSettings:Email"];
-            var password = _configuration["EmailSettings:Password"];
-            var host = _configuration["EmailSettings:Host"];
-            var port = _configuration.GetValue<int>("EmailSettings:Port");
+            var email = new MimeMessage();
 
-            var fromMail = new MailboxAddress("Abhishek", from);
+            email.From.Add(
+                MailboxAddress.Parse(
+                    _configuration["EmailSettings:Email"]));
 
+            email.To.Add(
+                MailboxAddress.Parse(mailMessage.To));
 
-            var message = new MimeMessage();
-            message.From.Add(fromMail);
-            message.To.Add(MailboxAddress.Parse(email.To));
-            message.Subject = email.Subject;
-            message.Body = new TextPart("html")
+            email.Subject = mailMessage.Subject;
+
+            email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
             {
-                Text = email.Body
+                Text = mailMessage.Body
             };
 
-            using var client = new SmtpClient();
+            using var smtp = new SmtpClient();
 
-            await client.ConnectAsync(host, port,
-                MailKit.Security.SecureSocketOptions.StartTls);
+            await smtp.ConnectAsync(
+                _configuration["EmailSettings:Host"],
+                int.Parse(_configuration["EmailSettings:Port"]),
+                SecureSocketOptions.StartTls);
 
-            await client.AuthenticateAsync(from, password);
-            await client.SendAsync(message);
-            await client.DisconnectAsync(true);
+            await smtp.AuthenticateAsync(
+                _configuration["EmailSettings:Email"],
+                _configuration["EmailSettings:Password"]);
 
-
+            await smtp.SendAsync(email);
+            await smtp.DisconnectAsync(true);
         }
-
     }
 }
-
-

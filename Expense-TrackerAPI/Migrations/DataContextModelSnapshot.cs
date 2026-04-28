@@ -100,10 +100,6 @@ namespace Expense_TrackerAPI.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("EmailId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("ExpiryTime")
                         .HasColumnType("datetime2");
 
@@ -136,7 +132,7 @@ namespace Expense_TrackerAPI.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsEmailVerified")
+                    b.Property<bool>("IsVerified")
                         .HasColumnType("bit");
 
                     b.Property<string>("LastName")
@@ -159,12 +155,17 @@ namespace Expense_TrackerAPI.Migrations
             modelBuilder.Entity("Expense_TrackerAPI.Model.Domain.Users.OtpVerify", b =>
                 {
                     b.HasOne("Expense_TrackerAPI.Model.Domain.Users.User", "User")
-                        .WithMany()
+                        .WithMany("OtpVerifies")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Expense_TrackerAPI.Model.Domain.Users.User", b =>
+                {
+                    b.Navigation("OtpVerifies");
                 });
 #pragma warning restore 612, 618
         }
