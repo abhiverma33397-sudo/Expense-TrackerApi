@@ -48,56 +48,58 @@ namespace Expense_TrackerAPI.Controllers
                 Token = result
             });
         }
-
         [HttpPost("forget-password")]
         public async Task<IActionResult> PostForgetPassword(CreateForgetPasswordDto dto)
         {
             var result = await _authRepo.PostForgetPassword(dto.EmailId);
 
-            if (result == "User not found")
-                return NotFound(result);
+            if (result == "User not found.")
+                return NotFound(new { Message = result });
 
-            if (result.Contains("only 3 OTPs"))
-                return BadRequest(result);
-
-            return Ok(result);
+            return Ok(new
+            {
+                Message = "OTP sent successfully",
+                Data = result
+            });
         }
-
         [HttpPost("otp-verify")]
         public async Task<IActionResult> PostOtp(CreateOtpVerifyDto dto)
         {
             string result = await _authRepo.PostOtp(dto);
 
             if (result == "User not found.")
-            {
-                return NotFound(result);
-            }
+                return NotFound(new { Message = result });
 
             if (result == "Invalid OTP." || result == "OTP has expired.")
-            {
-                return BadRequest(result);
-            }
+                return BadRequest(new { Message = result });
 
-            return Ok(result);
+            return Ok(new
+            {
+                Message = "OTP verified successfully",
+                Data = result
+            });
         }
 
         [Authorize]
         [HttpPost("ChangePassword")]
-        public IActionResult PostChangePassword(CreateChangePasswordDto dto)
+        public async Task<IActionResult> PostChangePassword(CreateChangePasswordDto dto)
         {
             var email = User.FindFirst(ClaimTypes.Email)?.Value;
 
             if (string.IsNullOrEmpty(email))
                 return Unauthorized();
 
-            var result = _authRepo.PostChangePassword(email, dto);
+            var result = await _authRepo.PostChangePassword(email, dto);
 
-            if (result==null)
-                return BadRequest("Password change failed.");
+            if (result == "User not found." ||
+                result == "Old password is incorrect." ||
+                result == "New password and confirm password do not match.")
+            {
+                return BadRequest(new { Message = result });
+            }
 
-            return Ok("Password changed successfully.");
+            return Ok(new { Message = "Password changed successfully" });
         }
-
         [HttpPost("upload-file")]
         public async Task<IActionResult> UploadFile([FromForm] FileUploadModel model)
         {

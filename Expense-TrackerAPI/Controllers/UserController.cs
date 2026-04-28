@@ -65,7 +65,7 @@ namespace Expense_TrackerAPI.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteById(int id)
         {
             await _userRepo.DeleteById(id);

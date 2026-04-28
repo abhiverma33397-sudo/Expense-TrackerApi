@@ -18,7 +18,7 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
             _mailService = mailService;
         }
 
-      
+
         public async Task<string> Post(CreateUpdateUserDto dto)
         {
             if (await _context.Users.AnyAsync(x => x.EmailId == dto.EmailId))
@@ -50,6 +50,7 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
             await _context.OtpVerify.AddAsync(otpEntity);
             await _context.SaveChangesAsync();
 
+            
             var mailMessage = new MailMessage
             {
                 To = user.EmailId,
@@ -60,15 +61,14 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRegisterRepo
             try
             {
                 await _mailService.SendEmail(mailMessage);
-
-                return $"Registration successful. OTP has been sent to {user.EmailId}. Please verify your email before logging in.";
             }
             catch (Exception ex)
             {
-                return $"User registered, but OTP email could not be sent. Error: {ex.Message}";
+                return $"User created but OTP email failed: {ex.Message}";
             }
-        }
 
+            return "Registration successful. Please verify OTP.";
+        }
         public async Task<User> PutById(int id, CreateUpdateUserDto dto)
         {
             var existingUser = await _context.Users.FindAsync(id);
