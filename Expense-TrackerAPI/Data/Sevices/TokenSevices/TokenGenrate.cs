@@ -41,7 +41,7 @@ namespace Expense_TrackerAPI.Data.Sevices.TokenSevices
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        public string GenerateToken(int userId, string role)
+        public string GenerateToken(int userId, string role, string email)
         {
             var key = _configuration["JWTSettings:SecretKey"];
             var issuer = _configuration["JWTSettings:Issuer"];
@@ -52,10 +52,11 @@ namespace Expense_TrackerAPI.Data.Sevices.TokenSevices
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-                new Claim("UserId", userId.ToString()),
-                new Claim(ClaimTypes.Role, role)
-            };
+        new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+        new Claim("UserId", userId.ToString()),
+        new Claim(ClaimTypes.Email, email),   
+        new Claim(ClaimTypes.Role, role)
+    };
 
             var token = new JwtSecurityToken(
                 issuer: issuer,

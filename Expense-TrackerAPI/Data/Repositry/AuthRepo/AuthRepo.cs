@@ -34,7 +34,7 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRepo
             if (!user.IsVerified)
                 return "Please verify your email first.";
 
-            return _tokenService.GenerateToken(user.Id, user.Role);
+            return _tokenService.GenerateToken(user.Id, user.Role, user.EmailId);
         }
 
 
@@ -71,7 +71,7 @@ namespace Expense_TrackerAPI.Data.Repositry.AuthRepo
 
             await _context.SaveChangesAsync();
 
-            return _tokenService.GenerateToken(user.Id, user.Role);
+            return _tokenService.GenerateToken(user.Id, user.Role, user.EmailId);
         }
         public async Task<string> PostForgetPassword(string emailId)
         {

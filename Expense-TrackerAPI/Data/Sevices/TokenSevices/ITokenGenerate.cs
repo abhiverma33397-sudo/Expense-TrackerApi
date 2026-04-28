@@ -2,5 +2,5 @@
 
 public interface ITokenGenerate
 {
-    string GenerateToken(int userId, string role);
+    string GenerateToken(int userId, string role, string email);
 }
